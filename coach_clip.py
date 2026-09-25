@@ -564,19 +564,28 @@ def write_report(outdir: Path, clip: Path, me: dict, base: dict, voff,
     w("")
     w("## How the reveals were filtered\n")
     w(f"- detected by the pipeline: **{counts['total']}**")
-    w(f"- auto-kept (confident real): {counts['auto_keep']}")
-    w(f"- auto-dropped (confident false positive): {counts['auto_drop']}")
-    w(f"- sent to spot-check: {counts['uncertain']}  "
-      f"(you kept {counts['spot_keep']}, dropped {counts['spot_drop']})")
-    w(f"- **final kept set: {counts['kept']}**  -> `engagements_coached.csv`")
+    if counts.get("human_reviewed"):
+        w("- every reveal checked by hand with `review_engagements.py`")
+        w(f"- dropped: {counts['total'] - counts['kept']} ({counts.get('drop_breakdown', '')})")
+        w(f"- **final kept set: {counts['kept']}**  -> `engagements_filtered.csv`")
+    else:
+        w(f"- auto-kept (confident real): {counts['auto_keep']}")
+        w(f"- auto-dropped (confident false positive): {counts['auto_drop']}")
+        w(f"- sent to spot-check: {counts['uncertain']}  "
+          f"(you kept {counts['spot_keep']}, dropped {counts['spot_drop']})")
+        w(f"- **final kept set: {counts['kept']}**  -> `engagements_coached.csv`")
     w("")
     w("## Coaching\n")
     for t in tips:
         w(f"- {t}")
     w("")
     w("---")
-    w("_Auto-filtered with the ally / gunmodel / enemy classifiers (~95% accurate). "
-      "Good for tracking your own trend; not clean enough to feed the pro baseline._")
+    if counts.get("human_reviewed"):
+        w("_Every reveal verified by hand. Kept outside the repo, so it never "
+          "feeds the pro baseline._")
+    else:
+        w("_Auto-filtered with the ally / gunmodel / enemy classifiers (~95% accurate). "
+          "Good for tracking your own trend; not clean enough to feed the pro baseline._")
     md.write_text("\n".join(L), encoding="utf-8")
     return md
 

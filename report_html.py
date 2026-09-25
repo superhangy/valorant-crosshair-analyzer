@@ -130,12 +130,25 @@ def write_html_report(outdir: Path, clip: Path, me: dict, base: dict, voff,
                        f"of screen width from the head</figcaption></figure>")
 
     c = counts
-    filt = (f"<p class='filter'>The tool detected <b>{c['total']}</b> possible enemy "
-            f"reveals, then filtered out false positives (teammates, UI, your own "
-            f"gun): auto-kept <b>{c['auto_keep']}</b>, auto-dropped "
-            f"<b>{c['auto_drop']}</b>, you spot-checked <b>{c['uncertain']}</b> "
-            f"(kept {c['spot_keep']}, dropped {c['spot_drop']}). "
-            f"<b>{c['kept']}</b> real reveals were scored.</p>")
+    if c.get("human_reviewed"):
+        filt = (f"<p class='filter'>The tool detected <b>{c['total']}</b> possible enemy "
+                f"reveals. Every one was checked by hand in the review tool: "
+                f"<b>{c['kept']}</b> were real enemies and were scored, "
+                f"<b>{c['total'] - c['kept']}</b> were dropped "
+                f"({html.escape(c.get('drop_breakdown', ''))}).</p>")
+        disclaimer = ("Every reveal was verified by hand, so these numbers are exact "
+                      "for this clip. Not a substitute for a coach watching the VOD.")
+    else:
+        filt = (f"<p class='filter'>The tool detected <b>{c['total']}</b> possible enemy "
+                f"reveals, then filtered out false positives (teammates, UI, your own "
+                f"gun): auto-kept <b>{c['auto_keep']}</b>, auto-dropped "
+                f"<b>{c['auto_drop']}</b>, you spot-checked <b>{c['uncertain']}</b> "
+                f"(kept {c['spot_keep']}, dropped {c['spot_drop']}). "
+                f"<b>{c['kept']}</b> real reveals were scored.</p>")
+        disclaimer = ("Auto-filtered with the ally / gunmodel / enemy classifiers "
+                      "(~95% accurate). Good for tracking your own trend over time; the "
+                      "numbers move a little run to run. Not a substitute for a coach "
+                      "watching the VOD.")
 
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -165,9 +178,7 @@ each: was the crosshair just badly placed, or were you caught mid-rotate / reloa
 <h2>How the reveals were filtered</h2>
 {filt}
 
-<p class="disclaimer">Auto-filtered with the ally / gunmodel / enemy classifiers
-(~95% accurate). Good for tracking your own trend over time; the numbers move a
-little run to run. Not a substitute for a coach watching the VOD.</p>
+<p class="disclaimer">{disclaimer}</p>
 </div></body></html>
 """
     out = outdir / "coaching_report.html"
