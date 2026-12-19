@@ -48,12 +48,19 @@ the model was trained on, came second. My theory was that the model relied on
 how much the outline *stood out from the background* rather than the color
 itself: purple pops against tan walls, and yellow blends in.
 
-**The grayscale idea.** To take color out of the picture, I retrained the
-detector on black-and-white images. The gap between the best and worst
-outline colors shrank by about a quarter, and one capture would now work
-for any color setting instead of needing new footage for each. It didn't
-remove the gap completely, because black-and-white images still keep
-brightness, which fit the contrast theory.
+**More colors didn't help.** I tried adding training images with the other
+outline colors. It didn't fix the problem, and it made a new one worse: the
+model got more willing to box teammates too.
+
+**The grayscale idea.** To take color out of the picture completely, I
+retrained the detector on black-and-white images. **After that it detected
+enemies in every outline color I tested.** The weakest color's confidence
+rose almost fivefold (0.06 → 0.29) and the gap between colors shrank. It also
+meant one recording worked for every color setting, instead of needing new
+footage for each. Some colors still scored a little lower than others,
+because black-and-white images keep brightness, which fit the contrast
+theory. The trade-off was that with no color at all, telling teammates from
+enemies got even harder.
 
 **Catching my own mistake.** Crosshair placement is about the enemy's
 **head**, not their body, so I trained a second detector just for heads
@@ -94,7 +101,8 @@ restarts the job automatically after a Wi-Fi drop or a crash.
 
 ## 4. The teammate problem
 
-This was the hardest problem in the project, and I never fully solved it.
+This was the hardest problem in the project. Three approaches failed before
+one worked.
 
 **Three clues, three failures.** Using 57 confirmed enemy frames and 101
 teammate frames, I tested three ways to spot a teammate without AI:
@@ -127,11 +135,21 @@ results until every frame has a human verdict**.
 **7,719 frames checked by hand.** I reviewed every pro-video frame myself.
 **4,975** were mistakes, and **4,225** of those were teammates.
 
-**Three small helper AIs.** From those labels I trained three classifiers:
-one for teammates (95% accurate), one for my own gun (99%), and one general
-"would a person keep this?" model (95%). They sort the review queue so likely
-mistakes come first, but they never delete anything on their own. Doubling
-their training data didn't make them more accurate, so I stopped there.
+**Three helper models: the fix that worked.** Instead of asking one model to
+find enemies *and* tell them apart from teammates, I split the job. The
+detector finds every character, and then three small classifiers I trained
+from my hand labels check each box: one for teammates (95% accurate), one for
+my own gun (99%), and one general "is this a real enemy?" model (95%).
+Whatever they flag as a teammate or junk isn't counted as an enemy.
+
+- **In the app**, anything they're confident is bad (score 0.70 or higher) is
+  dropped automatically, anything confident is kept, and the user decides
+  only the unclear middle.
+- **For the pro yardstick**, I still checked every frame myself, and the
+  helpers sorted the queue so likely mistakes came first.
+
+Doubling their training data didn't make them more accurate, so I stopped
+there.
 
 ## 6. Bugs that cost me days
 
@@ -164,16 +182,17 @@ From 100 pro videos and 2,741 hand-checked enemy appearances:
 ## 8. Coaching myself
 
 **One command.** I combined everything into one step: give it a clip, and
-it finds enemy appearances, has the helper AIs sort them, asks a person about
-the unclear ones, and writes a coaching report. On a pro video it kept 32
+it finds enemy appearances, uses the helper models to throw out teammates and
+junk, asks a person about the unclear ones, and writes a coaching report. On a pro video it kept 32
 appearances where my own hand review kept 36, close enough for practice
 feedback.
 
 **My own games.**
 
 - **A full 5v5 match:** 129 detections. I checked all 129 by hand: **111
-  were teammates**, 3 were other junk, and **15 were real enemies**. The
-  helper AIs had agreed with me on 13 of those 15. On the 15: median
+  were teammates**, 3 were other junk, and **15 were real enemies**. On
+  their own, the helper models had narrowed the 129 down to 14, and 13 of
+  those were among my 15 real enemies. On the 15: median
   **1.0%**, 93% within 5%.
 - **A Deathmatch:** 21 detections, all 21 real. Median **0.7%**, 76% within
   5%, but three big misses (29%, 30%, 49%) show I'm inconsistent when

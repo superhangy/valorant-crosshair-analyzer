@@ -41,7 +41,7 @@ that question.
 | **The question** | Good players keep their crosshair where an enemy is about to show up, so they barely have to move to shoot. How close is *my* crosshair when an enemy first appears, and how does that compare to professional players? |
 | **What I built** | A program that finds every moment an enemy first appears in a video, measures how far the crosshair was from the enemy's head at that instant, and writes a report with my numbers next to pro players' numbers. |
 | **The pro yardstick** | I ran it on **100 public pro-player gameplay videos** and checked its results by hand: **7,719 frames**, looked at one by one. That left **2,741 real enemy appearances**. A typical pro's crosshair was **3.1%** of the screen's width away from the enemy's head. |
-| **The biggest lesson** | The AI kept treating **my own teammates** as enemies. That accounted for 4,225 of the 4,975 mistakes I found. Retraining didn't fix it, so I designed the tool to put a human check in the loop instead of trusting the AI. |
+| **The biggest lesson** | The AI kept treating **my own teammates** as enemies. That accounted for 4,225 of the 4,975 mistakes I found. Retraining the detector didn't fix it. Adding helper models that check every detection for teammates did. |
 | **Try it** | [Download the app](https://github.com/superhangy/valorant-crosshair-analyzer/releases/latest) (Windows, free, runs offline) |
 
 ---
@@ -92,13 +92,15 @@ had a red outline, so I expected red to work best. It didn't. On the same
 practice-range targets, purple outlines got 9 detections and yellow got
 **0**. My theory was that the model relied on how much the outline *stood
 out* against the background: purple stands out against tan walls and yellow
-blends in. To test that, I retrained the model on black-and-white images so
-it couldn't use color at all. That helped (the gap between colors shrank) but
-didn't remove the problem, because brightness contrast survives in
-black-and-white, which supported the theory. **Lesson:** check what a model
-actually relies on, not just whether it gets the answer right.
+blends in. Adding more outline colors to the training data didn't fix it
+either. So I retrained the model on black-and-white images, so it couldn't
+use color at all. **After that, it detected enemies in every outline color
+I tested**, and the weakest color's confidence rose almost fivefold. Some
+colors still scored a little lower than others, because black-and-white
+images keep brightness, which fit the contrast theory. **Lesson:** check
+what a model actually relies on, not just whether it gets the answer right.
 
-### 3. Teammates kept getting counted as enemies, and I never fully fixed it
+### 3. Teammates kept getting counted as enemies
 
 ![A teammate (Breach) wrongly boxed as an enemy](docs/images/fail_teammate.jpg)
 
@@ -111,16 +113,22 @@ and the only differences on screen are small details. I tried:
 - **Retraining the detector with thousands of "this is not an enemy"
   examples.** It failed three times in a row and stopped detecting anything at
   all.
-- **A separate small classifier** that rates how likely a box is a teammate.
-  It reached about **95% accuracy** on frames it hadn't seen.
+What finally worked was a **second step after detection**. The detector
+finds everyone, and then separate helper models check each box: one asks "is
+this a teammate?", another asks "is this my own gun?", and a third asks "is
+this a real enemy at all?" Anything they flag is thrown out, and only what's
+left counts as an enemy. Each helper is about **95% accurate** on frames it
+never saw in training.
 
-95% still isn't good enough to trust blindly, so I made a rule: **no number
-goes into the results unless a person has checked it.** For the pro yardstick
-I reviewed every frame myself, using a click-through tool I built for this.
-The app does the same thing on a smaller scale: the AI handles the clear cases
-and asks the user about the rest. **Lesson:** sometimes the honest fix is to
-show where the AI is unsure and let a person decide, rather than claim it's
-solved.
+On a full 5v5 match of mine, the detector found 129 "enemies." The helpers
+removed the teammates and junk and kept 14. When I checked all 129 by hand,
+there were 15 real enemies, and the helpers had agreed with me on 13 of them.
+
+Because they're right about 95% of the time, not 100%, anything the helpers
+aren't sure about goes to a person, who clicks *Keep* or *Drop*. For the pro
+yardstick I went further and checked every frame myself, using a review tool
+I built for this. **Lesson:** when one model can't do two jobs, split the
+work, and be honest about how sure each part is.
 
 These are three of many dead ends. **[The full story](docs/PROJECT_JOURNEY.md)**
 covers all of them: the menus and replay screens I had to filter out, the
