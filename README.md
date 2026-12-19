@@ -4,12 +4,33 @@
 measures one habit that matters a lot: where your crosshair is pointed *before*
 an enemy appears.**
 
-I built it from scratch over about six weeks (August–September 2026), starting
-with very little Python. It works and you can download it, but along the way a lot of things
-didn't work. This page covers both.
+I built it from scratch and taught myself Python along the way. It works and
+you can download it, but a lot of things along the way didn't work. This page
+covers both, and **[the full story](docs/PROJECT_JOURNEY.md)** lists
+everything I tried.
 
 ![The coaching report the app produces](docs/images/coaching_report.png)
 *The report the app produced for one of my own Deathmatch clips.*
+
+---
+
+## Why I built it
+
+I got hooked on machine learning after watching a YouTube video called
+"AI Olympics," where AI agents learn to run a 100-meter dash starting from
+nothing. They "feel pain" when they fall and get "rewarded" for going
+farther. I couldn't stop asking how something made of code could *learn*.
+The answer turned out to be that the pain and reward are just numbers, and
+the agents chase whatever gets them the highest score. I wanted to build
+something that learned, and I wanted it to help with something I actually
+cared about: getting better at Valorant.
+
+Building it left me with a bigger question than the one I started with. My
+first enemy detector worked, but for the wrong reason: it had learned to
+spot the colored outline around enemies, not the enemies themselves. **How
+do you teach a machine to look for the real thing, and how do you know when
+it's taking a shortcut instead?** Most of this project ended up being about
+that question.
 
 ---
 
@@ -100,6 +121,11 @@ The app does the same thing on a smaller scale: the AI handles the clear cases
 and asks the user about the rest. **Lesson:** sometimes the honest fix is to
 show where the AI is unsure and let a person decide, rather than claim it's
 solved.
+
+These are three of many dead ends. **[The full story](docs/PROJECT_JOURNEY.md)**
+covers all of them: the menus and replay screens I had to filter out, the
+retrains that stopped detecting anything, the bugs that cost me days, and
+the math behind the measurements.
 
 ### What the numbers show
 
