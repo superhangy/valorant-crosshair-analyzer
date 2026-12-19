@@ -51,3 +51,7 @@ ValorantAimCoach*.zip
 # Per-video review files live next to their (untracked) engagements_* folders.
 # The combined copy is committed as data/hand_review_labels.csv.
 *_review.csv
+
+# Unfinished Range-only live overlay: kept locally, not published.
+practice_line_overlay.py
+practice_line_config.json
