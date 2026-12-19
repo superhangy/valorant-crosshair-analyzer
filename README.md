@@ -92,8 +92,8 @@ had a red outline, so I expected red to work best. It didn't. On the same
 practice-range targets, purple outlines got 9 detections and yellow got
 **0**. My theory was that the model relied on how much the outline *stood
 out* against the background: purple stands out against tan walls and yellow
-blends in. Adding more outline colors to the training data didn't fix it
-either. So I retrained the model on black-and-white images, so it couldn't
+blends in. I retrained it on footage of the practice bots in every outline
+color, and it stopped detecting anything at all. So I retrained the model on black-and-white images, so it couldn't
 use color at all. **After that, it detected enemies in every outline color
 I tested**, and the weakest color's confidence rose almost fivefold. Some
 colors still scored a little lower than others, because black-and-white

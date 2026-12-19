@@ -48,9 +48,9 @@ the model was trained on, came second. My theory was that the model relied on
 how much the outline *stood out from the background* rather than the color
 itself: purple pops against tan walls, and yellow blends in.
 
-**More colors didn't help.** I tried adding training images with the other
-outline colors. It didn't fix the problem, and it made a new one worse: the
-model got more willing to box teammates too.
+**More colors didn't help.** I retrained the model on Range footage of the
+bots in every outline color. Instead of fixing it, the retrained model
+stopped detecting anything at all.
 
 **The grayscale idea.** To take color out of the picture completely, I
 retrained the detector on black-and-white images. **After that it detected
