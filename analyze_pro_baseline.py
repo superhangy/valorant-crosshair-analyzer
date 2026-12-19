@@ -1,7 +1,7 @@
 # Pro-baseline crosshair-discipline analysis.
 #
 # This is the payoff step of the whole project. Every earlier stage just
-# produced clean data: 76 reviewed pro VODs, each with an
+# produced clean data: 100 reviewed pro VODs, each with an
 # engagements_filtered.csv listing every enemy-reveal moment and how far the
 # crosshair was from the enemy's head at that moment (as a percentage of
 # screen width -- smaller is better pre-aim).
@@ -177,7 +177,7 @@ def group_summary(engagements, key):
 # Charts
 # ---------------------------------------------------------------------------
 
-def chart_histogram(engagements):
+def chart_histogram(engagements, n_videos):
     dists = [e["distance_pct"] for e in engagements]
     plt.figure(figsize=(9, 5))
     plt.hist(dists, bins=60, range=(0, 40), color="#4c72b0", edgecolor="white")
@@ -187,7 +187,7 @@ def chart_histogram(engagements):
                 label=f"pre-aim threshold {DISCIPLINED_THRESHOLD_PCT:.0f}%")
     plt.xlabel("crosshair-to-head distance at reveal (% of screen width)")
     plt.ylabel("number of engagements")
-    plt.title(f"Pro crosshair placement -- {len(dists)} engagements, 76 VODs")
+    plt.title(f"Pro crosshair placement -- {len(dists)} engagements, {n_videos} VODs")
     plt.legend()
     plt.tight_layout()
     plt.savefig(os.path.join(OUT_DIR, "preaim_distribution_all.png"), dpi=110)
@@ -386,7 +386,7 @@ def main():
     print(f"  metadata gaps: agent {unmatched_agent}, map {unmatched_map}, "
           f"player {unmatched_player} (of {len(videos)} VODs)")
 
-    chart_histogram(engagements)
+    chart_histogram(engagements, len(videos))
     chart_group_bars(group_summary(engagements, "agent"),
                      "Median pre-aim by agent", "by_agent.png")
     chart_group_bars(group_summary(engagements, "map"),

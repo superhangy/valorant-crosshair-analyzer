@@ -1,80 +1,212 @@
 # Valorant Aim Coach
 
-A free desktop app that reviews one of your Valorant clips and tells you, with
-numbers, how good your crosshair placement is.
+**A free Windows app that watches a recording of your Valorant gameplay and
+measures one habit that matters a lot: where your crosshair is pointed *before*
+an enemy appears.**
 
-It watches the clip, finds every moment an enemy first appears on screen,
-measures how far your crosshair was from their head at that instant, and
-compares you against a pool of professional match VODs. You get an HTML report
-with your stats and specific things to work on.
+I built it from scratch over about six weeks (August–September 2026), starting
+with very little Python. It works and you can download it, but along the way a lot of things
+didn't work. This page covers both.
 
-Everything runs **locally on your PC**. No internet, no account, no upload of
-your footage. The enemy detection and analysis models are bundled inside the
-download.
-
----
-
-## Download
-
-**[Download the latest release](https://github.com/superhangy/valorant-crosshair-analyzer/releases/latest)**
-
-Grab the `ValorantAimCoach-<date>.zip` file under "Assets".
-
-- 64-bit Windows 10 or 11
-- About 1 GB of free disk space, ~4 GB RAM
-- No graphics card required
-
-## How to use it
-
-1. Unzip the whole folder somewhere (your Desktop is fine).
-2. Double-click `ValorantAimCoach.exe`.
-3. The first time, Windows may say *"Windows protected your PC"*. Click
-   **More info -> Run anyway**. The app is unsigned (code-signing certificates
-   cost money), not dangerous.
-4. Click **Choose clip** and pick an `.mp4` of your gameplay. A Deathmatch clip
-   works best; a full ranked match is fine too.
-5. Click **Analyze** and wait. It takes roughly twice the length of the clip
-   (a 20-minute clip is about 40 minutes). You can minimise it and do other
-   things, just don't close it.
-6. Part way through, a small window shows you a few frames and asks *"is this a
-   real enemy?"* Click **Keep** or **Drop** for each.
-7. When it finishes, the coaching report opens in your browser. It is also
-   saved as `coaching_report.html` in a new `coach_<clipname>` folder right
-   next to your clip.
-
-## Troubleshooting
-
-- **"0 reveals detected"** - the clip had little real combat, or the detector
-  struggled with it. Try a Deathmatch clip.
-- **Antivirus flags it** - it is a PyInstaller-packed Python app, which some
-  scanners dislike. Add an exception for the folder, or check the file on
-  virustotal.com.
-- **Anything else** - the black console window shows a log; copy that when
-  asking for help.
+![The coaching report the app produces](docs/images/coaching_report.png)
+*The report the app produced for one of my own Deathmatch clips.*
 
 ---
 
-## How it works
+## The short version
+
+| | |
+|---|---|
+| **The question** | Good players keep their crosshair where an enemy is about to show up, so they barely have to move to shoot. How close is *my* crosshair when an enemy first appears, and how does that compare to professional players? |
+| **What I built** | A program that finds every moment an enemy first appears in a video, measures how far the crosshair was from the enemy's head at that instant, and writes a report with my numbers next to pro players' numbers. |
+| **The pro yardstick** | I ran it on **100 public pro-player gameplay videos** and checked its results by hand: **7,719 frames**, looked at one by one. That left **2,741 real enemy appearances**. A typical pro's crosshair was **3.1%** of the screen's width away from the enemy's head. |
+| **The biggest lesson** | The AI kept treating **my own teammates** as enemies. That accounted for 4,225 of the 4,975 mistakes I found. Retraining didn't fix it, so I designed the tool to put a human check in the loop instead of trusting the AI. |
+| **Try it** | [Download the app](https://github.com/superhangy/valorant-crosshair-analyzer/releases/latest) (Windows, free, runs offline) |
+
+---
+
+## How it works, in plain English
+
+1. **Watch the video.** The app pulls still frames out of a gameplay recording.
+2. **Spot enemies.** An object-detection AI model (YOLO) draws a box around
+   anything that looks like an enemy, and around their head.
+3. **Throw out mistakes.** Three small AI classifiers I trained flag boxes that
+   are probably wrong (a teammate, my own gun, part of the map). Anything they
+   aren't sure about is shown to a person, who clicks *Keep* or *Drop*.
+4. **Measure.** For each real enemy, the app measures the distance from the
+   crosshair (the center of the screen) to the enemy's head, as a percent of
+   the screen's width. Smaller is better.
+5. **Compare and coach.** It compares those numbers with the pro yardstick and
+   writes plain tips, for example "your crosshair sits a bit above head height."
+
+It **only works on recorded videos**. It never runs during a live match, never
+reads the game's memory, and never touches the game itself. I chose that on
+purpose so the tool is clearly a practice aid, not a cheat.
+
+---
+
+## What went wrong, and what I learned
+
+Most of the work was finding out why the AI was wrong and deciding what to do
+about it.
+
+### 1. An off-the-shelf AI didn't understand the game
+
+![A general-purpose model labelling my hand and knife as a "person" and the map as a "skateboard"](docs/images/fail_gun_as_person.jpg)
+
+My first attempt used a general-purpose model trained on everyday photos. It
+called my own hand a "person," my knife a "skateboard," and part of the
+screen's edge a "car." **Lesson:** a model only knows what it was trained on. I
+switched to a model fine-tuned on Valorant screenshots.
+
+### 2. The AI was looking at the wrong clue
+
+| Enemies outlined in purple: 9 found | The same targets outlined in yellow: 0 found |
+|---|---|
+| ![](docs/images/color_test_purple.jpg) | ![](docs/images/color_test_yellow.jpg) |
+
+The fine-tuned model worked, so I tested *why*. In Valorant, players can pick
+the color that outlines enemies. Every enemy I sampled from the training data
+had a red outline, so I expected red to work best. It didn't. On the same
+practice-range targets, purple outlines got 9 detections and yellow got
+**0**. My theory was that the model relied on how much the outline *stood
+out* against the background: purple stands out against tan walls and yellow
+blends in. To test that, I retrained the model on black-and-white images so
+it couldn't use color at all. That helped (the gap between colors shrank) but
+didn't remove the problem, because brightness contrast survives in
+black-and-white, which supported the theory. **Lesson:** check what a model
+actually relies on, not just whether it gets the answer right.
+
+### 3. Teammates kept getting counted as enemies, and I never fully fixed it
+
+![A teammate (Breach) wrongly boxed as an enemy](docs/images/fail_teammate.jpg)
+
+This was the biggest problem. Teammates and enemies are the same characters,
+and the only differences on screen are small details. I tried:
+
+- **Color-based filters** that looked for the teammate highlight. They had
+  almost no signal, and one test I first thought worked was accidentally
+  reading the program's own drawn boxes instead of the game.
+- **Retraining the detector with thousands of "this is not an enemy"
+  examples.** It failed three times in a row and stopped detecting anything at
+  all.
+- **A separate small classifier** that rates how likely a box is a teammate.
+  It reached about **95% accuracy** on frames it hadn't seen.
+
+95% still isn't good enough to trust blindly, so I made a rule: **no number
+goes into the results unless a person has checked it.** For the pro yardstick
+I reviewed every frame myself, using a click-through tool I built for this.
+The app does the same thing on a smaller scale: the AI handles the clear cases
+and asks the user about the rest. **Lesson:** sometimes the honest fix is to
+show where the AI is unsure and let a person decide, rather than claim it's
+solved.
+
+### What the numbers show
+
+![How far pro players' crosshairs were from the enemy's head when the enemy appeared](docs/images/pro_baseline_chart.png)
+
+- **Pros:** across 2,741 checked enemy appearances, the typical (median)
+  distance was **3.1% of the screen width**, and **64%** were within 5%.
+- **Me:** in a Deathmatch clip, 21 of 21 detections were real, with a median
+  of **0.7%** and 76% within 5%. In a full 5v5 match, only **15 of 129**
+  detections were real (111 were teammates), with a median of **1.0%**.
+  In both, my crosshair sat about 3–4% of the screen height **above** head
+  level, which is the most useful tip I got out of this.
+- **What these numbers can't show:** my samples are tiny (21 and 15 moments)
+  and come from easier situations than pro ranked games, so this does **not**
+  mean I aim better than pros. The tool measures distance on the screen, not
+  the real angle in the game.
+
+---
+
+## What I'd do next
+
+- Record many more of my own games so my numbers rest on hundreds of moments,
+  not dozens.
+- Attack the teammate problem at the source: train the detector itself to
+  tell teammates from enemies, using the thousands of frames I've now labeled,
+  instead of cleaning up its mistakes afterwards.
+- Measure the real aiming angle instead of on-screen distance.
+
+## How I built it
+
+- **Language and tools:** Python, OpenCV (video), YOLOv8 (object detection),
+  PyTorch (the small classifiers), Tkinter (the app window and the review
+  tool), PyInstaller (packaging it as a Windows app).
+- **Data:** a public Valorant screenshot dataset from Roboflow to train the
+  detector, 100 public YouTube gameplay videos for the pro yardstick (used only
+  for measurement, not redistributed), and my own recordings.
+- **AI assistance:** I wrote this project with an AI coding assistant
+  (Claude) as a tutor and pair programmer. Commits it helped with are marked
+  in the history. I chose the project and the question, recorded my own clips,
+  tested things in the game, hand-labeled the 7,719 review frames, and made
+  the calls on what to keep, what to drop, and when to stop retraining.
+
+---
+
+## Use the app
+
+**[Download the latest release](https://github.com/superhangy/valorant-crosshair-analyzer/releases/latest)**:
+under "Assets", get the `ValorantAimCoach-<date>.zip` file.
+
+![The app window](docs/images/app_window.png)
+
+- Needs 64-bit Windows 10 or 11, about 1 GB of disk space and about 4 GB of RAM.
+  No graphics card is needed.
+- Unzip it, then double-click `ValorantAimCoach.exe`. If Windows says
+  *"Windows protected your PC,"* click **More info → Run anyway**. The app
+  isn't code-signed because signing certificates cost money.
+- Click **Choose clip**, pick an `.mp4` of your gameplay (Deathmatch works
+  best), then click **Analyze**. It takes about twice as long as the clip
+  (a 20-minute clip takes about 40 minutes).
+- Partway through, a small window asks *"is this a real enemy?"* for a few
+  frames. Click **Keep** or **Drop**.
+- When it's done, the report opens in your browser. It's also saved in a
+  `coach_<clipname>` folder next to your clip.
+
+**Troubleshooting:** "0 reveals detected" usually means the clip had little
+combat, so try a Deathmatch clip. Some antivirus programs flag packaged Python
+apps; you can check the file on virustotal.com. The black console window shows
+a log you can copy if you need help.
+
+---
+
+## For programmers
+
+<details>
+<summary>Repository layout, pipeline and building from source</summary>
+
+### Layout
+
+| Path | What's there |
+|---|---|
+| `aimcoach_app.py` | The desktop app (Tkinter front end) |
+| `coach_clip.py` | One-command pipeline for a single clip: analyze → classify → spot-check → report |
+| `analyze_crosshair_placement.py` | Frame extraction, YOLO detection, HUD and kill-cam filters, distance measurement |
+| `predict_*_prob.py`, `train_*_classifier.py`, `extract_*_dataset.py` | The three ResNet18 pre-flag classifiers (teammate, gun viewmodel, general "keep?") |
+| `review_engagements.py`, `filter_engagements.py` | The human review tool and the gate that only lets reviewed frames into analysis |
+| `analyze_pro_baseline.py` → `analysis_output/` | Builds the pro yardstick and its charts |
+| `data/hand_review_labels.csv` | All 7,719 hand-review decisions (video, frame, keep/drop, reason) |
+| `experiments/` | Early learning scripts and one-off tests, kept as a record |
+| `docs/dev-notes/` | My working notes and plan, written as the project went |
+
+### Pipeline
 
 | Stage | What happens |
 |-------|--------------|
-| Frame extraction | ffmpeg pulls frames from the clip |
-| Enemy reveal detection | a YOLO detector finds when an enemy first becomes visible |
-| Pre-flag filtering | three small classifiers drop false positives (teammates, gun viewmodel, non-enemy shapes) before you review |
-| Manual spot-check | you confirm a handful of borderline frames |
-| Crosshair measurement | pixel distance from crosshair to enemy head, converted to degrees |
-| Baseline comparison | your numbers vs. a pool of ~100 filtered pro match VODs |
-| Report | an HTML page with your stats and coaching notes |
+| Frame extraction | ffmpeg / OpenCV sample frames from the clip |
+| Enemy reveal detection | fine-tuned YOLOv8n body + grayscale head detectors; an enemy "reveal" is the first frame it's visible |
+| Non-combat filters | HSV/OCR checks reject buy-phase, kill-cam and match-end screens |
+| Pre-flag classifiers | three ResNet18 heads score each reveal; combined score ≥ 0.70 is auto-dropped, ≤ 0.30 is auto-kept |
+| Manual spot-check | the user labels the uncertain middle |
+| Measurement | pixel distance from screen center to head-box center, as % of screen width |
+| Report | Markdown + HTML vs. the pooled pro baseline |
 
-The five model files ship inside the release zip, so the app works with no
-setup and no network.
+### Build from source
 
-## Build from source
-
-The app is packaged with PyInstaller. See `build_release.py` and
-`aimcoach.spec`. You need Python 3.11+, the packages in
-`requirements-build.txt` (CPU-only torch), plus ffmpeg and tesseract binaries
-staged under `vendor/`.
+Packaged with PyInstaller (`aimcoach.spec`, `build_release.py`). Needs Python
+3.11+, `requirements-build.txt` (CPU-only torch), and ffmpeg + tesseract
+binaries staged under `vendor/`. See [`docs/dev-notes/RELEASING.md`](docs/dev-notes/RELEASING.md).
 
 ```
 py -3.14 -m venv .venv-build
@@ -83,9 +215,11 @@ py -3.14 -m venv .venv-build
 .venv-build\Scripts\python build_release.py
 ```
 
-To run the pipeline directly on a clip without building the app:
+Run the pipeline on a clip without building the app:
 `python coach_clip.py --clip <clip.mp4>`.
+
+</details>
 
 ## License
 
-[MIT](LICENSE). Free to use, modify, and share; no warranty.
+[MIT](LICENSE): free to use, change and share, with no warranty.

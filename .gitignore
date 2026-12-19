@@ -47,3 +47,7 @@ dist/
 .venv-build/
 *.spec.bak
 ValorantAimCoach*.zip
+
+# Per-video review files live next to their (untracked) engagements_* folders.
+# The combined copy is committed as data/hand_review_labels.csv.
+*_review.csv

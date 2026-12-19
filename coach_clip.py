@@ -510,7 +510,7 @@ def make_tips(me: dict, base: dict, voff, kept_rows) -> list:
         elif voff > 0.03:
             tips.append(
                 f"**Crosshair height.** Enemy heads sat on average {voff * 100:.0f}% of "
-                f"the screen height *below* your crosshair -- you are aiming high (over "
+                f"the screen height **below** your crosshair -- you are aiming high (over "
                 f"their heads). Bring the resting crosshair down to head level.")
         else:
             tips.append("**Crosshair height.** Your resting height is good -- heads land "

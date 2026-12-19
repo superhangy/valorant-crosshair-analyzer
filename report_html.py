@@ -109,7 +109,7 @@ def write_html_report(outdir: Path, clip: Path, me: dict, base: dict, voff,
                        f"{base.get('mean', float('nan')):.2f}")
         rows_html += r("p90 (worst 10%)", f"{me['p90']:.2f}",
                        f"{base.get('p90', float('nan')):.2f}")
-        rows_html += r(f"pre-aimed rate (&le; {PREAIMED_THRESHOLD_PCT:.0f}%)",
+        rows_html += r(f"pre-aimed rate (≤ {PREAIMED_THRESHOLD_PCT:.0f}%)",
                        f"{me['preaimed_pct']:.0f}%", f"{base['preaimed_pct']:.0f}%",
                        bold=True)
         rows_html += r("best / worst single reveal",
