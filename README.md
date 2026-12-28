@@ -222,7 +222,7 @@ a log you can copy if you need help.
 | `analyze_pro_baseline.py` → `analysis_output/` | Builds the pro yardstick and its charts |
 | `data/hand_review_labels.csv` | All 7,719 hand-review decisions (video, frame, keep/drop, reason) |
 | `experiments/` | Early learning scripts and one-off tests, kept as a record |
-| `docs/dev-notes/` | My working notes and plan, written as the project went |
+| `docs/dev-notes/` | My working notes, written as the project went |
 
 ### Pipeline
 
