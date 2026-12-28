@@ -171,8 +171,8 @@ the math behind the measurements.
   detector, 100 public YouTube gameplay videos for the pro yardstick (used only
   for measurement, not redistributed), and my own recordings.
 - **AI assistance:** I wrote this project with an AI coding assistant
-  (Claude) as a tutor and pair programmer. Commits it helped with are marked
-  in the history. I chose the project and the question, recorded my own clips,
+  (Claude) as a tutor and pair programmer. I chose the project and the
+  question, recorded my own clips,
   tested things in the game, hand-labeled the 7,719 review frames, and made
   the calls on what to keep, what to drop, and when to stop retraining.
 
