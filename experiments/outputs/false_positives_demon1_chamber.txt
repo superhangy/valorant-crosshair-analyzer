@@ -95,5 +95,5 @@ A real retrain needs, in priority order:
 # region from positive labels). Teammate false positives specifically may need a
 # team-color signal reintroduced (outline color) rather than pure shape/pose
 # training, since color-invariant grayscale training removed that signal on purpose
-# earlier in this project (see PLAN.md) — worth revisiting that tradeoff now that
+# earlier in this project — worth revisiting that tradeoff now that
 # teammate false positives are confirmed costly.

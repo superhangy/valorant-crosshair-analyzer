@@ -81,7 +81,7 @@ def run_pass():
         else:
             log(f"FAILED (exit {result.returncode}): {path.name}")
 
-        # one video per run — user preference, don't auto-chain (see PIPELINE_STATE.md)
+        # one video per run, don't auto-chain
         break
 
     return processed

@@ -40,7 +40,7 @@ def _img_data_uri(path: Path, max_bytes: int = 1_200_000) -> "str | None":
 
 
 def _verdict(me: dict, base: dict) -> tuple:
-    """(headline, css_class) summarising how the learner compares."""
+    """(headline, css_class) summarising how the player compares."""
     if not me.get("n"):
         return ("No reveals to analyse", "neutral")
     ratio = me["median"] / base["median"] if base.get("median") else None

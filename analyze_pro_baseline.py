@@ -12,7 +12,7 @@
 #   - Which individual reveals were unusually bad even for a pro (outliers)?
 #   - How much does smoke on the sightline hurt pre-aim?
 #
-# The learner's own recorded matches can later be run through the same
+# My own recorded matches can later be run through the same
 # analyze_crosshair_placement.py pipeline and compared against these numbers
 # -- that comparison is the "coaching feedback" the project is ultimately for.
 #
@@ -258,8 +258,8 @@ def write_report(engagements, videos):
       f"{len(engagements)} filtered enemy-reveal engagements._\n")
     w("Every number below is **crosshair-to-head distance at the moment the "
       "enemy became visible**, as a percent of screen width. Lower = better "
-      "pre-aim (you were already looking there). This is the yardstick the "
-      "learner's own matches get measured against.\n")
+      "pre-aim (you were already looking there). This is the yardstick "
+      "my own matches get measured against.\n")
 
     w("## Headline numbers\n")
     w("| Set | n | median | mean | p90 | worst | pre-aimed (<=5%) |")

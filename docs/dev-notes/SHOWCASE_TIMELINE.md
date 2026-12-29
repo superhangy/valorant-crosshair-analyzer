@@ -322,9 +322,9 @@ My result: **+0.042** (median of 15 hand-verified reveals), meaning I aim about 
 ## Part 3: Rough 90-second cut
 
 Three acts: 5s intro, 60s on the AI/ML project itself, 25s on results
-(the user's own before/after + rank-up + the app working end to end).
+(my own before/after + rank-up + the app working end to end).
 
-**Trimmed (per user, low prep time available): no math beats, no
+**Trimmed (low prep time available): no math beats, no
 histograms/charts. AI/ML act is just the fail → diagnose arc using
 footage that already exists** - gun-as-person, teammate mix-up, color
 test, teammate false positives. Cut entirely: both math beats, the

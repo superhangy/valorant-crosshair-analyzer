@@ -59,10 +59,10 @@ Vyse, Veto. **Initiators** — Sova, Breach, Skye, KAY/O, Fade, Gekko, Tejo,
 reconcile to 29 across sources, treat this roster as approximate).
 
 **Abilities/effects that change how a character renders, beyond the base
-Friend-or-Foe fresnel (already covered in PLAN.md):**
+Friend-or-Foe fresnel:**
 - **Reyna's ultimate (Empress)** — screen-wide gold/yellow color grading
   that also tints enemy rendering (already confirmed directly in this
-  project — see PLAN.md).
+  project).
 - **Sova's Recon Bolt** and **Fade's Haunt** — reveal enemy silhouettes
   through walls (temporary outline, distinct from the always-on
   Friend-or-Foe fresnel).
@@ -104,14 +104,14 @@ Flag as unresolved rather than guessed.
 Confirmed elsewhere in this project: Riot explicitly states these
 settings **"scale environments, characters, and weapons differently"**
 — so character rendering fidelity does vary with Texture/Detail/Material
-Quality specifically, not just environment. (Source: earlier research in
-this session, search results on Valorant graphics settings guides.)
+Quality specifically, not just environment. (Source: web
+search results on Valorant graphics settings guides.)
 
 ## 4. Accessibility Settings (General tab)
 
 - **Enemy Highlight Color** — Red (default) / Purple (Tritanopia) /
   Yellow (Deuteranopia) / Yellow (Protanopia). Already extensively tested
-  in this project — see PLAN.md.
+  in this project.
 - **Ally fresnel** is a fixed neutral blue, not user-customizable (no
   "Ally Highlight Color" option found).
 - Enemy outlines can also be toggled off entirely ("hide agent outlines")
@@ -175,7 +175,7 @@ bodies look.
   differently from live-gameplay frames.
 - **Ability-driven reveal effects** (Sova Recon, Fade Haunt, Deadlock
   Sonic Sensor, Cypher Neural Theft) and the **Vulnerable status pulse**
-  — flagged as a category in PLAN.md, not individually tested per
+  — flagged as a category, not individually tested per
   ability.
 - **Newer agents** (Miks, and possibly Tejo/Vyse/Waylay depending on
   training-dataset vintage) — may be underrepresented or absent from the

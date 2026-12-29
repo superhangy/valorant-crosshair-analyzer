@@ -2,7 +2,7 @@
 
 _Generated from 100 reviewed pro VODs, 2741 filtered enemy-reveal engagements._
 
-Every number below is **crosshair-to-head distance at the moment the enemy became visible**, as a percent of screen width. Lower = better pre-aim (you were already looking there). This is the yardstick the learner's own matches get measured against.
+Every number below is **crosshair-to-head distance at the moment the enemy became visible**, as a percent of screen width. Lower = better pre-aim (you were already looking there). This is the yardstick my own matches get measured against.
 
 ## Headline numbers
 

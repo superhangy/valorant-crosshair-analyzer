@@ -85,7 +85,7 @@ SMOKE_LOCAL_RADIUS_PX = 150        # how far around the head box counts as "near
 # per outline color, from the earlier color-sensitivity experiments) --
 # treat as coarse, same spirit as the smoke heuristic above. Fresnel
 # intensity is pose/angle/distance-dependent and can be faint or absent in
-# a given frame (see PLAN.md), so this only REJECTS a box when the
+# a given frame, so this only REJECTS a box when the
 # ally-blue signal is strong and unambiguous; anything else is left
 # unfiltered rather than risk a new false negative.
 ALLY_HUE_RANGE = (100, 125)          # OpenCV HSV hue (0-179) -- neutral blue

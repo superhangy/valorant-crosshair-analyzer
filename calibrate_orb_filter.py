@@ -1,9 +1,8 @@
 """
 Calibrate a new candidate teammate-filter signal: a small white marker/orb
 that appears to float directly above ally players' heads (distinct from the
-ring-outline and nameplate-color signals already tried and confirmed dead --
-see feedback_ally_color_filter_ceiling memory / PIPELINE_STATE.md 2026-08-22
-entries). This one targets the region ABOVE the head box, not around the
+ring-outline and nameplate-color signals already tried and confirmed
+dead). This one targets the region ABOVE the head box, not around the
 body or below the feet.
 
 For every "good" (real enemy) and "teammate-as-target" (false positive) row

@@ -1,6 +1,6 @@
 # One-shot backlog driver: analyze every unprocessed Downloads VOD, then run
 # the three pre-flag predict scripts on each. Analysis only -- no review.
-# Corrected success check (engagements.csv with >0 rows), per PIPELINE_STATE.md.
+# Corrected success check (engagements.csv with >0 rows).
 
 import csv
 import re
