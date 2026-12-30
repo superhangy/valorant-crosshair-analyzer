@@ -170,12 +170,6 @@ the math behind the measurements.
 - **Data:** a public Valorant screenshot dataset from Roboflow to train the
   detector, 100 public YouTube gameplay videos for the pro yardstick (used only
   for measurement, not redistributed), and my own recordings.
-- **AI assistance:** I wrote this project with an AI coding assistant
-  (Claude) as a tutor and pair programmer. I chose the project and the
-  question, recorded my own clips,
-  tested things in the game, hand-labeled the 7,719 review frames, and made
-  the calls on what to keep, what to drop, and when to stop retraining.
-
 ---
 
 ## Use the app
